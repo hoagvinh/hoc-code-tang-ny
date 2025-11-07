@@ -1,0 +1,429 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code tặng người yêu 💬</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body {
+      font-family: "Quicksand", sans-serif;
+      background-color: #1e1f22;
+      color: #e4e6eb;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    h1 {
+      font-family: "Pacifico", cursive;
+      color: #00bfff;
+      margin-top: 40px;
+    }
+
+    p { color: #ccc; }
+
+    .button-container {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row button {
+      background: #5865f2;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-row button:hover { background: #4752c4; }
+
+    .button-container button:not(.btn-row button) {
+      background: #5865f2;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+
+    .button-container button:hover { background: #4752c4; }
+
+    footer {
+      background: #2b2d31;
+      color: #b9bbbe;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      height: 60px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #444;
+    }
+
+    footer button {
+      background: none;
+      border: none;
+      color: #b9bbbe;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    footer button:hover { color: #fff; }
+
+    #chatButton {
+      position: fixed;
+      bottom: 80px;
+      right: 30px;
+      background: #5865f2;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: 0.3s;
+      z-index: 10;
+    }
+
+    #chatButton:hover { background: #4752c4; transform: scale(1.1); }
+
+    #chatBox {
+      display: none;
+      position: fixed;
+      bottom: 150px;
+      right: 30px;
+      width: 320px;
+      background: #2b2d31;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    #chatHeader {
+      background: #232428;
+      color: #00bfff;
+      padding: 10px;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    #chatMessages {
+      height: 250px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #313338;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      word-wrap: break-word;
+      line-height: 1.4;
+      animation: fadeIn 0.2s ease-in;
+    }
+
+    .user { background: #5865f2; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .admin { background: #3a3b3e; align-self: flex-start; border-bottom-left-radius: 4px; }
+
+    #chatInputArea {
+      display: flex;
+      border-top: 1px solid #444;
+      background: #2b2d31;
+      padding: 8px;
+    }
+
+    #chatMsg {
+      flex: 1;
+      background: #383a3f;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    #chatMsg:focus { outline: none; }
+
+    #sendBtn {
+      background: #5865f2;
+      border: none;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+
+    #sendBtn:hover { background: #4752c4; }
+
+    #userInfo {
+      padding: 10px;
+      text-align: center;
+      background: #2b2d31;
+    }
+
+    #userInfo input {
+      width: 85%;
+      background: #383a3f;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px;
+      margin: 5px 0;
+    }
+
+    #userInfo button {
+      background: #5865f2;
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Học Code Tặng Người Yêu 💙</h1>
+  <p>Trang web nho nhỏ để tự tay code và tán gẫu cùng Admin 😄</p>
+
+  <div class="button-container">
+    <div class="btn-row">
+      <button onclick="window.location.href='mautangny.html'">Code chúc ngày lễ</button>
+      <button onclick="downloadCode()">Lấy code</button>
+    </div>
+    <button onclick="window.location.href='donghobip.html'">Chọn số ngẫu nhiên</button>
+    <button onclick="window.location.href='maqr.html'">Tạo mã QR</button>
+  </div>
+
+<footer>
+    <button onclick="openModal('intro')">🏠 Giới thiệu</button>
+    <button onclick="openModal('info')">💡 Thông tin</button>
+    <button onclick="openModal('contact')">☎️ Liên hệ</button>
+  </footer>
+
+  <!-- Modal Discord-style -->
+  <div id="overlay" class="overlay">
+    <div id="modal" class="modal">
+      <span class="close-btn" onclick="closeModal()">❌</span>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <style>
+    /* Overlay mờ */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      animation: fadeIn 0.25s ease forwards;
+    }
+
+    /* Hộp modal */
+    .modal {
+      background: #2b2d31;
+      color: #e3e3e3;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 420px;
+      padding: 25px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      transform: scale(0.9);
+      opacity: 0;
+      animation: zoomIn 0.25s ease forwards;
+      position: relative;
+      font-family: "Quicksand", sans-serif;
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      color: #ffffff;
+    }
+
+    .modal p {
+      color: #c8c8c8;
+      line-height: 1.5;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      cursor: pointer;
+      font-size: 20px;
+      color: #aaa;
+      transition: 0.2s;
+    }
+
+    .close-btn:hover {
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    /* Hiệu ứng mờ và phóng to */
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+
+  <script>
+    const overlay = document.getElementById("overlay");
+    const modal = document.getElementById("modal");
+    const modalContent = document.getElementById("modalContent");
+
+    function openModal(type) {
+      let content = "";
+
+      if (type === "intro") {
+        content = `
+          <h2>💜 Giới thiệu</h2>
+          <p>Trang web <b>“Học Code Tặng Người Yêu”</b> là nơi giúp bạn tự tay tạo ra những món quà kỹ thuật số dễ thương 💕<br><br>
+          Tại đây, bạn có thể lấy code HTML, CSS, JavaScript qua những ví dụ thực tế: thiệp, hộp quà, lời chúc và nhiều hơn nữa!</p>
+        `;
+      } else if (type === "info") {
+        content = `
+          <h2>💡 Thông tin</h2>
+          <p>👨‍💻 <b>Tác giả:</b> Hoàng Vinh<br>
+          🧠 <b>Dự án:</b> Học Code Tặng Người Yêu<br>
+          ⚙️ <b>Công nghệ:</b> HTML, CSS, JavaScript, Node.js + Socket.IO<br>
+          🎨 <b>Giao diện:</b> Dark Mode </p>
+        `;
+      } else if (type === "contact") {
+        content = `
+          <h2>☎️ Liên hệ</h2>
+          <p>📧 <b>Email:</b> hgvinh291205@gmail.com<br>
+          💬 <b>Zalo:</b> 0866 384 404<br>
+          ❤️ Hãy nhắn tin nếu bạn muốn hợp tác, quảng cáo 😄</p>
+        `;
+      }
+
+      modalContent.innerHTML = content;
+      overlay.style.display = "flex";
+    }
+
+    function closeModal() {
+      overlay.style.display = "none";
+    }
+
+    // Đóng khi click ra ngoài modal
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+  </script>
+  <button id="chatButton">💬</button>
+
+  <div id="chatBox">
+    <div id="chatHeader">💬 Chat với Admin</div>
+    <div id="userInfo">
+      <input id="name" placeholder="Tên của bạn" maxlength="30" oninput="this.value=this.value.replace(/[^A-Za-zÀ-ỹ\s]/g,'')">
+      <input id="phone" placeholder="Số điện thoại (10 số)" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+      <button id="startChat">Bắt đầu</button>
+    </div>
+    <div id="chatMessages" style="display:none;"></div>
+    <div id="chatInputArea" style="display:none;">
+      <input id="chatMsg" placeholder="Nhập tin nhắn...">
+      <button id="sendBtn">Gửi</button>
+    </div>
+  </div>
+
+  <script>
+    let socket;
+    if (typeof io !== 'undefined') {
+      socket = io();
+    } else {
+      console.warn('⚠️ socket.io chưa sẵn sàng - chế độ demo');
+      socket = { emit: () => {}, on: () => {} };
+    }
+
+    let name = '', phone = '';
+    const chatBox = document.getElementById('chatBox');
+    const chatBtn = document.getElementById('chatButton');
+
+    chatBtn.onclick = () => {
+      chatBox.style.display = chatBox.style.display === 'flex' ? 'none' : 'flex';
+      chatBox.style.flexDirection = 'column';
+    };
+
+    document.getElementById('startChat').onclick = () => {
+      name = document.getElementById('name').value.trim();
+      phone = document.getElementById('phone').value.trim();
+
+      if (!name.match(/^[A-Za-zÀ-ỹ\s]+$/)) return alert('Tên chỉ được chứa chữ cái');
+      if (!phone.match(/^\d{10}$/)) return alert('Số điện thoại phải đủ 10 số');
+
+      socket.emit('userInfo', { name, phone });
+      document.getElementById('userInfo').style.display = 'none';
+      document.getElementById('chatMessages').style.display = 'flex';
+      document.getElementById('chatInputArea').style.display = 'flex';
+    };
+
+    document.getElementById('sendBtn').onclick = sendMsg;
+    document.getElementById('chatMsg').addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+
+    function sendMsg() {
+      const msg = document.getElementById('chatMsg').value.trim();
+      if (!msg) return;
+      socket.emit('userMessage', { name, phone, msg });
+      document.getElementById('chatMsg').value = '';
+    }
+
+    socket.on && socket.on('chatMessage', msg => {
+      const div = document.createElement('div');
+      div.className = 'msg ' + (msg.sender === 'admin' ? 'admin' : 'user');
+      div.textContent = msg.msg;
+      document.getElementById('chatMessages').appendChild(div);
+      document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+    });
+
+    function downloadCode() {
+      const link = document.createElement('a');
+      link.href = 'wordmautangny.docx';
+      link.download = 'code_tang_nguoi_yeu.docx';
+      link.click();
+    }
+  </script>
+</body>
+</html>
